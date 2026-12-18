@@ -9,7 +9,8 @@ const PEOPLE=[
 {id:7,name:"Emma Wilson",age:24,country:"Canada",lang:"English",langs:["English"],interests:["Travel","Movies"],online:false,img:"assets/person7.jpg",bio:"Travel stories and movie nights.",followers:"18.6k"},
 {id:8,name:"Hassan Raza",age:26,country:"Pakistan",lang:"Urdu",langs:["Urdu","English"],interests:["Music","Gaming"],online:true,img:"assets/person8.jpg",bio:"Guitar, gaming and good company.",followers:"6.9k"}];
 const GIFTS=[{e:"🌹",n:"Rose",c:10},{e:"⭐",n:"Star",c:25},{e:"👑",n:"Crown",c:100},{e:"🚀",n:"Rocket",c:250},{e:"💎",n:"Diamond",c:500}];
-let S=JSON.parse(localStorage.getItem("milo_state")||"null")||{user:null,coins:250,vip:false,following:[],tx:[{t:"Welcome bonus",a:250,d:new Date().toLocaleDateString()}],theme:"dark",settings:{notifications:true,onlineStatus:true,matchLang:false,sounds:true},notifRead:false,blocked:[]};
+let S=JSON.parse(localStorage.getItem("milo_state")||"null")||{user:null,coins:250,vip:false,following:[],tx:[{t:"Welcome bonus",a:250,d:new Date().toLocaleDateString()}],theme:"dark",settings:{notifications:true,onlineStatus:true,matchLang:false,sounds:true},notifRead:false,blocked:[],blockedReal:[]};
+S.blockedReal=S.blockedReal||[];S.blocked=S.blocked||[];S.following=S.following||[];
 const save=()=>localStorage.setItem("milo_state",JSON.stringify(S));
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("#toasts").append(t);setTimeout(()=>t.remove(),3200)}
 function go(p){location.hash=p}
@@ -31,15 +32,16 @@ $("#discoverGrid").innerHTML=list.map(personCard).join("");$("#discoverEmpty").c
 let authMode="login";
 function setAuth(m){authMode=m;$("#tabLogin").classList.toggle("active",m==="login");$("#tabSignup").classList.toggle("active",m==="signup");$("#nameField").classList.toggle("hidden",m==="login");$("#authTitle").textContent=m==="login"?"Welcome back":"Create your account";$("#authSubmit").textContent=m==="login"?"Log in":"Sign up free";$("#authError").textContent=""}
 $("#tabLogin").onclick=()=>setAuth("login");$("#tabSignup").onclick=()=>setAuth("signup");
-$("#authForm").onsubmit=e=>{e.preventDefault();const email=$("#authEmail").value.trim(),pass=$("#authPass").value,name=$("#authName").value.trim();const err=$("#authError");
+$("#authForm").onsubmit=async e=>{e.preventDefault();const email=$("#authEmail").value.trim(),pass=$("#authPass").value,name=$("#authName").value.trim();const err=$("#authError");
 if(authMode==="signup"&&name.length<2)return err.textContent="Please enter your name.";
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent="Please enter a valid email address.";
 if(pass.length<6)return err.textContent="Password must be at least 6 characters.";
 if(!$("#ageCheck").checked)return err.textContent="Please confirm you are 18+.";
+if(window.MiloBackend&&MiloBackend.ready){try{$("#authSubmit").disabled=true;await MiloBackend.authSubmit(authMode,name,email,pass);go("discover")}catch(ex){err.textContent=MiloBackend.friendlyError(ex)}finally{$("#authSubmit").disabled=false}return}
 S.user={name:authMode==="signup"?name:email.split("@")[0].replace(/[._-]/g," ").replace(/\b\w/g,c=>c.toUpperCase()),email};save();syncHeader();renderProfile();renderSession();toast("Welcome, "+S.user.name+" 🎉");go("discover")};
-$("#googleBtn").onclick=()=>toast("Google login needs a real backend — demo notice only.");
-function renderSession(){$("#sessionBox").innerHTML=S.user?`<p class="muted">Logged in as <b>${S.user.name}</b> (${S.user.email})</p><button class="btn ghost full" onclick="logout()">Log out</button>`:"";$("#settingsAccount").textContent=S.user?`Logged in as ${S.user.name} · ${S.user.email}`:"Not logged in — demo browsing mode."}
-window.logout=()=>{S.user=null;save();syncHeader();renderProfile();renderSession();toast("Logged out. See you soon!");go("home")};
+$("#googleBtn").onclick=async()=>{if(window.MiloBackend&&MiloBackend.ready){try{await MiloBackend.googleLogin();go("discover")}catch(ex){$("#authError").textContent=MiloBackend.friendlyError(ex)}}else toast("Backend not loaded — demo browsing only.")};
+function renderSession(){$("#sessionBox").innerHTML=S.user?`<p class="muted">Logged in as <b>${S.user.name}</b> (${S.user.email}) ${S.user.uid?"· real account ✓":"· demo session"}</p><button class="btn ghost full" onclick="logout()">Log out</button>`:"";$("#settingsAccount").textContent=S.user?`Logged in as ${S.user.name} · ${S.user.email}${S.user.uid?" · real account":" · demo session"}`:"Not logged in — demo browsing mode."}
+window.logout=async()=>{if(window.MiloBackend&&MiloBackend.ready&&S.user&&S.user.uid){try{await MiloBackend.logout()}catch(e){}}S.user=null;save();syncHeader();renderProfile();renderSession();toast("Logged out. See you soon!");go("home")};
 /* video */
 let partner=null,partnerIdx=0,callSecs=0,callInt=null,stream=null,muted=false,camOff=false;
 $("#giftBar").innerHTML=GIFTS.map((g,i)=>`<button class="gift" onclick="sendGift(${i})">${g.e} ${g.n} · ${g.c}🪙</button>`).join("");
@@ -51,36 +53,40 @@ setTimeout(()=>{if(!partner)return;$("#partnerImg").src=partner.img;$("#stageOve
 $("#partnerInfo").innerHTML=`<b>${partner.name}, ${partner.age}</b> · ${partner.country}<br><small>${partner.langs.join(" / ")} · ${partner.interests.join(", ")} · SAMPLE</small>`;$("#partnerInfo").classList.remove("hidden");
 $("#callTimer").classList.remove("hidden");callSecs=0;$("#callTimer").textContent="00:00";callInt=setInterval(()=>{callSecs++;$("#callTimer").textContent=String(Math.floor(callSecs/60)).padStart(2,"0")+":"+String(callSecs%60).padStart(2,"0")},1000);
 $("#callChat").innerHTML=`<p class="sys">Connected with ${partner.name} (sample partner)</p>`;setTimeout(()=>addCallMsg(`Hi! I'm ${partner.name} 👋 Where are you from?`,false),900);toast("Connected with "+partner.name+" 🎥")},1600)}
-$("#startMatch").onclick=()=>{selfCam();match()};
-$("#nextBtn").onclick=()=>{if(!partner)return toast("Start matching first.");toast("Finding next person…");match()};
-$("#endBtn").onclick=()=>{if(!partner)return toast("No active call.");clearInterval(callInt);partner=null;$("#partnerInfo").classList.add("hidden");$("#callTimer").classList.add("hidden");
-$("#stageOverlay").classList.remove("hidden");$("#stageOverlay").innerHTML=`<div class="pulse-ring">🎥</div><h2>Call ended</h2><p>Hope it was a good chat!</p><button class="btn coral big" onclick="document.getElementById('startMatch').click()">Match Again</button>`;toast("Call ended")};
+function startMatchLogic(){if(window.MiloBackend&&MiloBackend.ready){if(S.user&&S.user.uid){MiloBackend.startMatching()}else{toast("Log in first for real video matching 🔐");go("login")}}else{selfCam();match()}}
+window.restartMatch=()=>startMatchLogic();
+window.demoMatchLogic=()=>{if(window.MiloBackend&&MiloBackend.isRealActive&&MiloBackend.isRealActive())MiloBackend.endCall(false);selfCam();match()};
+$("#startMatch").onclick=()=>startMatchLogic();
+const _demoBtn=$("#demoMatch");if(_demoBtn)_demoBtn.onclick=()=>demoMatchLogic();
+$("#nextBtn").onclick=()=>{if(window.MiloBackend&&MiloBackend.isRealActive&&MiloBackend.isRealActive())return MiloBackend.nextCall();if(!partner)return toast("Start matching first.");toast("Finding next person…");match()};
+$("#endBtn").onclick=()=>{if(window.MiloBackend&&MiloBackend.isRealActive&&MiloBackend.isRealActive())return MiloBackend.endCall(true);if(!partner)return toast("No active call.");clearInterval(callInt);partner=null;$("#partnerInfo").classList.add("hidden");$("#callTimer").classList.add("hidden");
+$("#stageOverlay").classList.remove("hidden");$("#stageOverlay").innerHTML=`<div class="pulse-ring">🎥</div><h2>Call ended</h2><p>Hope it was a good chat!</p><button class="btn coral big" onclick="restartMatch()">Match Again</button> <button class="btn ghost big" onclick="demoMatchLogic()">Try Demo</button>`;toast("Call ended")};
 $("#muteBtn").onclick=e=>{muted=!muted;if(stream)stream.getAudioTracks().forEach(t=>t.enabled=!muted);e.currentTarget.classList.toggle("off",muted);toast(muted?"Microphone muted 🔇":"Microphone on 🎙️")};
 $("#camBtn").onclick=e=>{camOff=!camOff;if(stream)stream.getVideoTracks().forEach(t=>t.enabled=!camOff);$("#selfVideo").classList.toggle("hidden",camOff||!stream);$("#selfFallback").classList.toggle("hidden",!camOff&&!!stream);e.currentTarget.classList.toggle("off",camOff);toast(camOff?"Camera off 📷":"Camera on 📷")};
 function addCallMsg(t,me){const d=document.createElement("div");d.className="bubble"+(me?" me":"");d.textContent=t;$("#callChat").append(d);$("#callChat").scrollTop=1e6}
-$("#callChatForm").onsubmit=e=>{e.preventDefault();const v=$("#callChatInput").value.trim();if(!v)return;if(!partner)return toast("Match with someone first.");addCallMsg(v,true);$("#callChatInput").value="";setTimeout(()=>addCallMsg(["That's interesting! Tell me more 😊","Haha, same here!","Nice! What do you do for fun?"][Math.floor(Math.random()*3)],false),1100)};
+$("#callChatForm").onsubmit=e=>{e.preventDefault();const v=$("#callChatInput").value.trim();if(!v)return;if(!partner)return toast("Match with someone first.");if(partner.real&&window.MiloBackend){if(MiloBackend.sendCallChat(v)){addCallMsg(v,true);$("#callChatInput").value=""}return}addCallMsg(v,true);$("#callChatInput").value="";setTimeout(()=>addCallMsg(["That's interesting! Tell me more 😊","Haha, same here!","Nice! What do you do for fun?"][Math.floor(Math.random()*3)],false),1100)};
 window.sendGift=i=>{const g=GIFTS[i];if(!partner)return toast("Match with someone first.");if(S.coins<g.c)return toast("Not enough coins — top up in Wallet 🪙");
-S.coins-=g.c;S.tx.unshift({t:`Gift ${g.e} ${g.n} to ${partner.name}`,a:-g.c,d:new Date().toLocaleDateString()});save();syncHeader();renderTx();addCallMsg(`You sent ${g.e} ${g.n}`,true);toast(`${g.e} ${g.n} sent · -${g.c} coins`);setTimeout(()=>addCallMsg("Thank you for the gift! 💖",false),900)};
+S.coins-=g.c;S.tx.unshift({t:`Gift ${g.e} ${g.n} to ${partner.name}`,a:-g.c,d:new Date().toLocaleDateString()});save();syncHeader();renderTx();addCallMsg(`You sent ${g.e} ${g.n}`,true);toast(`${g.e} ${g.n} sent · -${g.c} coins`);if(partner.real&&window.MiloBackend)MiloBackend.sendCallChat(`🎁 Sent you ${g.e} ${g.n}`);else setTimeout(()=>addCallMsg("Thank you for the gift! 💖",false),900)};
 /* modal */
 let modalCb=null;function modal(title,body,ok,cb){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modalOk").textContent=ok;modalCb=cb;$("#modal").classList.remove("hidden")}
 $("#modalCancel").onclick=()=>$("#modal").classList.add("hidden");$("#modalOk").onclick=()=>{$("#modal").classList.add("hidden");if(modalCb)modalCb()};
-$("#reportBtn").onclick=()=>{if(!partner)return toast("Match with someone first.");const p=partner;modal("Report & block "+p.name+"?",`<p class="muted">Choose a reason. In this demo the sample partner is blocked locally and skipped in matching.</p><select id="repReason"><option>Inappropriate behaviour</option><option>Spam / scam</option><option>Under 18 concern</option><option>Other</option></select>`,"Report & Block",()=>{S.blocked.push(p.id);save();renderPeople();toast(p.name+" reported & blocked 🛡️");$("#endBtn").click()})};
+$("#reportBtn").onclick=()=>{if(!partner)return toast("Match with someone first.");const p=partner;modal("Report & block "+p.name+"?",`<p class="muted">Choose a reason. ${p.real?"The report is saved to the backend and this person is blocked from matching you again.":"In this demo the sample partner is blocked locally and skipped in matching."}</p><select id="repReason"><option>Inappropriate behaviour</option><option>Spam / scam</option><option>Under 18 concern</option><option>Other</option></select>`,"Report & Block",async()=>{const reason=($("#repReason")||{}).value||"Other";if(p.real&&window.MiloBackend){await MiloBackend.reportBlock(p,reason);toast(p.name+" reported & blocked 🛡️")}else{S.blocked.push(p.id);save();renderPeople();toast(p.name+" reported & blocked 🛡️");$("#endBtn").click()}})};
 /* messages */
 let threads={1:[{t:"Hi! Loved your music picks 🎵",me:false},{t:"Thank you! What's your favourite song?",me:true}],2:[{t:"Your sketches are beautiful!",me:false}],3:[{t:"GG last night 🎮",me:false},{t:"Rematch this weekend?",me:false}]};
 let activeThread=1,unread={2:1,3:2};
 function renderThreads(){$("#threadList").innerHTML=Object.keys(threads).map(id=>{const p=PEOPLE.find(x=>x.id==id),last=threads[id][threads[id].length-1];return `<button class="thread ${id==activeThread?"active":""}" onclick="openThread(${id},true)"><img src="${p.img}"><span><b>${p.name}</b> ${unread[id]?`<span class="badge">${unread[id]}</span>`:""}<small>${p.online?"● Online":"○ Offline"} · ${last?last.t:""}</small></span></button>`}).join("");
 const total=Object.values(unread).reduce((a,b)=>a+b,0);$("#msgBadge").textContent=total;$("#msgBadge").style.display=total?"inline":"none"}
-window.openThread=(id,stay)=>{activeThread=id;if(!threads[id])threads[id]=[{t:"Hi! Nice to meet you 👋",me:false}];unread[id]=0;const p=PEOPLE.find(x=>x.id===id);
+window.openThread=(id,stay)=>{if(window.MiloBackend&&MiloBackend.clearRealChat)MiloBackend.clearRealChat();activeThread=id;if(!threads[id])threads[id]=[{t:"Hi! Nice to meet you 👋",me:false}];unread[id]=0;const p=PEOPLE.find(x=>x.id===id);
 $("#threadHead").innerHTML=`${p.name} <span class="${p.online?"online":"offline"}">${p.online?"● Online":"○ Offline"}</span> <small class="muted">${p.country} · sample chat</small>`;
 $("#msgBox").innerHTML=threads[id].map(m=>`<div class="bubble ${m.me?"me":""}">${m.t}</div>`).join("");renderThreads();if(!stay)go("messages")};
 const REPLIES=["That's lovely! Tell me more 😊","Haha exactly!","Sounds great — video chat later? 🎥","I was just thinking the same!"];
-$("#msgForm").onsubmit=e=>{e.preventDefault();const v=$("#msgInput").value.trim();if(!v)return;threads[activeThread].push({t:v,me:true});$("#msgInput").value="";openThread(activeThread,true);
+$("#msgForm").onsubmit=async e=>{e.preventDefault();const v=$("#msgInput").value.trim();if(!v)return;if(window.MiloBackend&&MiloBackend.activeRealChat&&MiloBackend.activeRealChat()){try{await MiloBackend.sendRealMessage(v);$("#msgInput").value=""}catch(ex){toast("Message failed: "+MiloBackend.friendlyError(ex))}return}threads[activeThread].push({t:v,me:true});$("#msgInput").value="";openThread(activeThread,true);
 const typing=document.createElement("div");typing.className="bubble";typing.textContent="typing…";$("#msgBox").append(typing);
 setTimeout(()=>{typing.remove();threads[activeThread].push({t:REPLIES[Math.floor(Math.random()*REPLIES.length)],me:false});openThread(activeThread,true)},1300)};
 $("#emojiRow").innerHTML=["😊","😂","❤️","👍","🎉","🌹","👑","🔥"].map(e=>`<button type="button" onclick="document.getElementById('msgInput').value+='${e}'">${e}</button>`).join("");
 $("#emojiBtn").onclick=()=>$("#emojiRow").classList.toggle("hidden");
 /* profile + notifications */
-function renderProfile(){const u=S.user;$("#profileCard").innerHTML=u?`<div class="initials">${initials(u.name)}</div><h2>${u.name} ${S.vip?'<span class="vip-badge">👑 VIP</span>':""}</h2><p class="muted">${u.email}</p><p>Following <b>${S.following.length}</b> sample people · 🪙 ${S.coins} coins</p><div class="cta-row"><button class="btn coral" onclick="go('video')">🎥 Video Chat</button><button class="btn ghost" onclick="go('settings')">Edit in Settings</button></div>`
+function renderProfile(){const u=S.user;$("#profileCard").innerHTML=u?`<div class="initials">${initials(u.name)}</div><h2>${u.name} ${S.vip?'<span class="vip-badge">👑 VIP</span>':""}</h2><p class="muted">${u.email}</p><p>${u.uid?"Real account ✓ · ":"Demo session · "}Following <b>${S.following.length}</b> sample people · 🪙 ${S.coins} coins (demo)</p><div class="cta-row"><button class="btn coral" onclick="go('video')">🎥 Video Chat</button><button class="btn ghost" onclick="go('settings')">Edit in Settings</button></div>`
 :`<div class="initials">?</div><h2>Guest</h2><p class="muted">Log in to create your profile, follow people and keep your coins.</p><button class="btn coral" onclick="go('login')">Log in / Sign up</button>`}
 const NOTIFS=[{e:"💬",t:"Sara Malik sent you a message",w:"5 min ago"},{e:"👥",t:"Liam Carter started following you",w:"1 hour ago"},{e:"🎥",t:"Video chat invite from Ayesha Khan",w:"2 hours ago"},{e:"🪙",t:"Welcome bonus: 250 coins added",w:"Today"}];
 function renderNotifs(){$("#notifList").innerHTML=NOTIFS.map(n=>`<div class="notif ${S.notifRead?"":"unread"}">${n.e} <b>${n.t}</b><br><small class="muted">${n.w} · sample</small></div>`).join("")}
@@ -112,5 +118,21 @@ window.adminToggle=i=>{adminUsers[i].status=adminUsers[i].status==="Active"?"Sus
 $("#adminSearch").addEventListener("input",renderAdminUsers);
 function drawChart(){const c=$("#chart");if(!c)return;const x=c.getContext("2d"),data=[42,65,58,90,76,120,104],days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];x.clearRect(0,0,520,220);
 data.forEach((v,i)=>{const h=v*1.4,bx=30+i*68;const g=x.createLinearGradient(0,200-h,0,200);g.addColorStop(0,"#E879F9");g.addColorStop(1,"#7C3AED");x.fillStyle=g;x.beginPath();x.roundRect(bx,200-h,42,h,8);x.fill();x.fillStyle=getComputedStyle(document.body).color;x.font="13px Inter";x.fillText(days[i],bx+6,218);x.fillText(v,bx+10,192-h)})}
+/* backend bridge (backend.js) */
+window.MiloApp={
+ getState:()=>S,toast,go,initials,modal,addCallMsg,selfCam,renderPeople,renderProfile,renderSession,syncHeader,save,
+ setUser:u=>{S.user=u;save();syncHeader();renderProfile();renderSession()},
+ clearUser:()=>{S.user=null;save();syncHeader();renderProfile();renderSession()},
+ getStream:()=>stream,
+ setStream:s=>{stream=s;const v=$("#selfVideo");v.srcObject=s;v.classList.remove("hidden");$("#selfFallback").classList.add("hidden")},
+ setPartner:p=>{partner=p},
+ getPartner:()=>partner,
+ startTimer:()=>{clearInterval(callInt);callSecs=0;$("#callTimer").textContent="00:00";$("#callTimer").classList.remove("hidden");callInt=setInterval(()=>{callSecs++;$("#callTimer").textContent=String(Math.floor(callSecs/60)).padStart(2,"0")+":"+String(callSecs%60).padStart(2,"0")},1000)},
+ stopTimer:()=>{clearInterval(callInt);$("#callTimer").classList.add("hidden")},
+ showWaiting:(title,text)=>{$("#remoteVideo").classList.add("hidden");$("#partnerInfo").classList.add("hidden");const o=$("#stageOverlay");o.classList.remove("hidden");o.innerHTML=`<div class="pulse-ring">🔍</div><h2>${title}</h2><p>${text}</p><button class="btn ghost big" onclick="MiloBackend&&MiloBackend.endCall(true)">Cancel</button>`},
+ showConnected:(name,sub)=>{$("#stageOverlay").classList.add("hidden");$("#partnerImg").classList.add("hidden");$("#remoteVideo").classList.remove("hidden");$("#partnerInfo").innerHTML=`<b>${name}</b><br><small>${sub} · REAL</small>`;$("#partnerInfo").classList.remove("hidden");$("#callChat").innerHTML=`<p class="sys">Connected with ${name} (real person)</p>`},
+ showEnded:(msg)=>{partner=null;$("#remoteVideo").classList.add("hidden");$("#remoteVideo").srcObject=null;$("#partnerImg").classList.remove("hidden");$("#partnerInfo").classList.add("hidden");const o=$("#stageOverlay");o.classList.remove("hidden");o.innerHTML=`<div class="pulse-ring">🎥</div><h2>${msg||"Call ended"}</h2><p>Match again to meet another real person.</p><button class="btn coral big" onclick="restartMatch()">Match Again</button> <button class="btn ghost big" onclick="demoMatchLogic()">Try Demo</button>`}
+};
 /* init */
+setTimeout(()=>{if(!window.MiloBackend){const el=$("#backendStatus");if(el)el.textContent="Backend could not load — demo browsing only."}},6000);
 syncHeader();renderPeople();renderSession();renderProfile();renderNotifs();renderTx();renderVip();renderSettings();renderAdmin();openThread(1,true);route();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MILO LIVE — Meet the world, live.</title>
-<meta name="description" content="MILO LIVE concept: discover people, random video chat demo, messages, wallet, VIP and safety tools. Sample demo data.">
+<meta name="description" content="MILO LIVE: real accounts, discover people, random WebRTC video chat, messages, wallet, VIP and safety tools. Sample people are labelled.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -28,12 +28,12 @@
 <section class="page" id="page-home">
   <div class="hero">
     <div>
-      <span class="pill">● SAMPLE DEMO · 18+ · Safety-first</span>
+      <span class="pill">● REAL ACCOUNTS + SAMPLE DEMO · 18+ · Safety-first</span>
       <h1>Meet the world, <span class="grad">live.</span></h1>
       <p class="lead">Random one-to-one video chat, discover people by language and interests, send gifts, and keep the conversation going — all in one premium app-like experience.</p>
       <div class="cta-row"><button class="btn coral big" onclick="go('video')">🎥 Start Video Chat</button><button class="btn ghost big" onclick="go('discover')">Discover People</button></div>
-      <div class="stats"><div><b>Demo</b><span>sample partners</span></div><div><b>10</b><span>working pages</span></div><div><b>18+</b><span>report &amp; block</span></div></div>
-      <p class="note">Honest note: this is a front-end demo. Partners, messages and coins are sample data in your browser — no real strangers or backend yet.</p>
+      <div class="stats"><div><b>Real</b><span>video matching</span></div><div><b>10</b><span>working pages</span></div><div><b>18+</b><span>report &amp; block</span></div></div>
+      <p class="note">Log in for real accounts, real messages and random WebRTC video matching with other logged-in users. Sample people, coins and VIP remain demo data and are labelled SAMPLE.</p>
     </div>
     <div class="hero-card glass">
       <img src="assets/person6.jpg" alt="Sample video chat partner">
@@ -58,7 +58,7 @@
   <div class="auth-wrap glass">
     <img class="auth-img" src="assets/person7.jpg" alt="">
     <div class="auth-form">
-      <h1 id="authTitle">Welcome back</h1><p class="muted" id="authSub">Log in to continue to MILO LIVE (demo account saved in this browser).</p>
+      <h1 id="authTitle">Welcome back</h1><p class="muted" id="authSub">Log in with a real MILO LIVE account (Firebase). Demo browsing still works logged out.</p><p class="note" id="backendStatus">Connecting to backend…</p>
       <div class="tabs"><button id="tabLogin" class="tab active">Log in</button><button id="tabSignup" class="tab">Sign up</button></div>
       <form id="authForm" novalidate>
         <label id="nameField" class="hidden">Full name<input id="authName" placeholder="Your name" autocomplete="name"></label>
@@ -76,7 +76,7 @@
 
 <!-- DISCOVER -->
 <section class="page" id="page-discover">
-  <h1>Discover People <small class="sample">SAMPLE</small></h1>
+  <h1>Discover People</h1><h2>Real members <small class="sample" id="realMembersLabel">LOG IN TO SEE</small></h2><div class="grid cards" id="realGrid"><p class="muted">Log in to see real registered members here.</p></div><h2>Sample people <small class="sample">SAMPLE</small></h2>
   <div class="filters glass">
     <input id="fSearch" placeholder="Search name or interest…">
     <select id="fLang"><option value="">All languages</option><option>Urdu</option><option>English</option><option>Arabic</option><option>Spanish</option><option>Hindi</option></select>
@@ -90,14 +90,14 @@
 
 <!-- VIDEO -->
 <section class="page" id="page-video">
-  <h1>Random Video Chat <small class="sample">DEMO PARTNERS</small></h1>
+  <h1>Random Video Chat <small class="sample">REAL WHEN LOGGED IN</small></h1>
   <div class="video-layout">
     <div class="stage glass">
       <div class="stage-main" id="stageMain">
-        <img id="partnerImg" src="assets/person6.jpg" alt="Sample partner">
+        <img id="partnerImg" src="assets/person6.jpg" alt="Sample partner"><video id="remoteVideo" autoplay playsinline class="hidden"></video>
         <div class="stage-overlay" id="stageOverlay">
-          <div class="pulse-ring">🎥</div><h2>Ready to meet someone?</h2><p>Demo matching with sample partners. Your camera is only used for your own preview if you allow it.</p>
-          <button class="btn coral big" id="startMatch">Start Matching</button>
+          <div class="pulse-ring">🎥</div><h2>Ready to meet someone?</h2><p>Log in for real random video matching with another logged-in person. Camera/mic permission is required for a real call.</p>
+          <button class="btn coral big" id="startMatch">Start Matching</button> <button class="btn ghost big" id="demoMatch">Try Demo</button>
         </div>
         <div class="partner-info hidden" id="partnerInfo"></div>
         <div class="timer hidden" id="callTimer">00:00</div>
@@ -124,7 +124,7 @@
 <section class="page" id="page-messages">
   <h1>Messages</h1>
   <div class="msg-layout glass">
-    <div class="thread-list" id="threadList"></div>
+    <div class="thread-list"><div id="realThreadList"></div><div id="threadList"></div></div>
     <div class="thread-view">
       <div class="thread-head" id="threadHead"></div>
       <div class="chat-box tall" id="msgBox"></div>
@@ -138,7 +138,7 @@
 <section class="page" id="page-profile">
   <div class="profile-grid">
     <div class="glass profile-card" id="profileCard"></div>
-    <div class="glass notif-card"><div class="row-between"><h2>Notifications</h2><button class="btn ghost small" id="markRead">Mark all read</button></div><div id="notifList"></div></div>
+    <div class="glass notif-card"><div class="row-between"><h2>Notifications</h2><button class="btn ghost small" id="markRead">Mark all read</button></div><div id="realNotifList"></div><div id="notifList"></div></div>
   </div>
   <h2>People you may know <small class="sample">SAMPLE</small></h2><div class="grid cards" id="profileGrid"></div>
 </section>
@@ -177,10 +177,11 @@
 </section>
 </main>
 
-<footer><b>MILO LIVE</b> · Meet the world, live. · Concept demo with sample data · 18+ · Report &amp; block tools included · Designed by Pixel Posters</footer>
+<footer><b>MILO LIVE</b> · Meet the world, live. · Real accounts &amp; WebRTC matching · sample people labelled · 18+ · Report &amp; block tools included · Designed by Pixel Posters</footer>
 <nav class="mobile-nav"><a href="#home">🏠<span>Home</span></a><a href="#discover">🌍<span>Discover</span></a><a href="#video" class="mid">🎥</a><a href="#messages">💬<span>Chat</span></a><a href="#profile">👤<span>Profile</span></a></nav>
 
 <div class="modal hidden" id="modal"><div class="modal-card glass"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="cta-row"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn coral" id="modalOk">Confirm</button></div></div></div>
 <div id="toasts"></div>
 <script src="app.js"></script>
+<script type="module" src="backend.js"></script>
 </body></html>
