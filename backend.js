@@ -29,7 +29,7 @@ let activeChat = null, chatUnsub = null;
 /* call state */
 let pc = null, dc = null, callId = null, role = null, partnerUid = null, partnerName = "";
 let looking = false, inCall = false, claiming = false, connectedShown = false;
-let pollInt = null, ringTimeout = null, callUnsub = null, candUnsub = null, pendingCands = [];
+let pollInt = null, ringTimeout = null, callUnsub = null, candUnsub = null, pendingCands = [], pendingLocalCands = [];
 const handledCalls = new Set();
 
 function friendlyError(ex) {
@@ -179,18 +179,19 @@ function createPC() {
   const conn = new RTCPeerConnection(ICE);
   conn.ontrack = e => {
     const rv = $("#remoteVideo");
-    rv.srcObject = e.streams[0];
+    rv.srcObject = e.streams[0]; rv.play && rv.play().catch(() => {});
     showConnectedUI();
   };
   conn.onicecandidate = e => {
-    if (!e.candidate || !callId) return;
+    if (!e.candidate) return;
+    if (!callId) { pendingLocalCands.push(e.candidate.toJSON()); return; }
     const sub = role === "caller" ? "callerCandidates" : "calleeCandidates";
     addDoc(collection(db, "calls", callId, sub), e.candidate.toJSON()).catch(() => {});
   };
   conn.ondatachannel = e => setupDataChannel(e.channel);
   conn.onconnectionstatechange = () => {
     if (conn.connectionState === "connected") showConnectedUI();
-    if (["failed", "disconnected"].includes(conn.connectionState) && inCall) toast("Connection unstable — check your network. (No TURN server in this version.)");
+    if (["failed", "disconnected"].includes(conn.connectionState) && inCall) toast("Connection unstable — check your network.");
   };
   return conn;
 }
@@ -217,6 +218,12 @@ async function flushCandidates() {
   for (const c of pendingCands) { try { await pc.addIceCandidate(c); } catch (e) {} }
   pendingCands = [];
 }
+function flushLocalCandidates() {
+  if (!callId) return;
+  const sub = role === "caller" ? "callerCandidates" : "calleeCandidates";
+  pendingLocalCands.forEach(c => addDoc(collection(db, "calls", callId, sub), c).catch(() => {}));
+  pendingLocalCands = [];
+}
 function listenCallDoc() {
   if (callUnsub) callUnsub();
   const myCall = callId;
@@ -238,7 +245,7 @@ function cleanupCall() {
   if (dc) { try { dc.close(); } catch (e) {} dc = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   looking = false; inCall = false; claiming = false; connectedShown = false;
-  callId = null; role = null; partnerUid = null; partnerName = ""; pendingCands = [];
+  callId = null; role = null; partnerUid = null; partnerName = ""; pendingCands = []; pendingLocalCands = [];
   app() && app().stopTimer();
   app() && app().setPartner(null);
 }
@@ -288,7 +295,7 @@ async function claimAndCall(candidate) {
     dc = null; role = null; partnerUid = null; partnerName = ""; claiming = false;
     return;
   }
-  callId = callRef.id; inCall = true; looking = false; claiming = false;
+  callId = callRef.id; flushLocalCandidates(); inCall = true; looking = false; claiming = false;
   clearInterval(pollInt); pollInt = null;
   app().setPartner({ uid: partnerUid, name: partnerName, real: true });
   app().showWaiting("Connecting…", "Matched with " + esc(partnerName) + " — connecting your video…");
@@ -345,7 +352,7 @@ window.realVideoCall = async uid => {
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   const ref = await addDoc(collection(db, "calls"), { caller: me.uid, callee: uid, callerName: myName(), calleeName: partnerName, offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", direct: true, createdAt: serverTimestamp() });
-  callId = ref.id; inCall = true;
+  callId = ref.id; flushLocalCandidates(); inCall = true;
   app().setPartner({ uid, name: partnerName, real: true });
   app().showWaiting("Calling " + esc(partnerName) + "…", "Waiting for them to accept. They need MILO LIVE open and logged in.");
   notify(uid, "call", myName() + " invited you to a video call");
