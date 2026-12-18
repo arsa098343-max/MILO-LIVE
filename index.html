@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MILO LIVE — Meet the world, live.</title>
+<meta name="description" content="MILO LIVE concept: discover people, random video chat demo, messages, wallet, VIP and safety tools. Sample demo data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+<header class="topbar">
+  <a class="logo" href="#home"><span class="logo-mark">M</span> MILO <em>LIVE</em></a>
+  <nav class="mainnav" id="mainNav">
+    <a href="#home">Home</a><a href="#discover">Discover</a><a href="#video">Video Chat</a><a href="#messages">Messages <span class="badge" id="msgBadge">2</span></a><a href="#profile">Profile</a><a href="#wallet">Wallet</a><a href="#vip">VIP</a><a href="#settings">Settings</a><a href="#admin">Admin</a>
+  </nav>
+  <div class="top-actions">
+    <button class="coin-pill" onclick="go('wallet')">🪙 <span id="coinBalance">250</span></button>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">☀️</button>
+    <button class="icon-btn" onclick="go('profile')" title="Notifications">🔔<span class="dot" id="notifDot"></span></button>
+    <button class="avatar-btn" id="avatarBtn" onclick="go('login')">?</button>
+    <button class="icon-btn burger" id="burger">☰</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <div>
+      <span class="pill">● SAMPLE DEMO · 18+ · Safety-first</span>
+      <h1>Meet the world, <span class="grad">live.</span></h1>
+      <p class="lead">Random one-to-one video chat, discover people by language and interests, send gifts, and keep the conversation going — all in one premium app-like experience.</p>
+      <div class="cta-row"><button class="btn coral big" onclick="go('video')">🎥 Start Video Chat</button><button class="btn ghost big" onclick="go('discover')">Discover People</button></div>
+      <div class="stats"><div><b>Demo</b><span>sample partners</span></div><div><b>10</b><span>working pages</span></div><div><b>18+</b><span>report &amp; block</span></div></div>
+      <p class="note">Honest note: this is a front-end demo. Partners, messages and coins are sample data in your browser — no real strangers or backend yet.</p>
+    </div>
+    <div class="hero-card glass">
+      <img src="assets/person6.jpg" alt="Sample video chat partner">
+      <div class="live-tag">● LIVE SAMPLE</div>
+      <div class="hero-card-info"><div><b>Ayesha, 24</b><span>Pakistan · Urdu / English</span></div><button class="btn coral" onclick="go('video')">Join</button></div>
+      <div class="mini-avatars"><img src="assets/person1.jpg"><img src="assets/person2.jpg"><img src="assets/person3.jpg"><img src="assets/person4.jpg"><span>+ sample</span></div>
+    </div>
+  </div>
+  <h2>Trending now <small class="sample">SAMPLE</small></h2>
+  <div class="grid cards" id="trendingGrid"></div>
+  <h2>Why MILO LIVE?</h2>
+  <div class="grid features">
+    <div class="glass feature">🎥<h3>Random Video</h3><p>Matching animation, Next button, mute, camera, gifts and in-call chat.</p></div>
+    <div class="glass feature">🌍<h3>Discover</h3><p>Filter by language, country and interests. Follow people you like.</p></div>
+    <div class="glass feature">🛡️<h3>Safety first</h3><p>Report, block, 18+ gate and clear community rules on every screen.</p></div>
+    <div class="glass feature">👑<h3>VIP &amp; Coins</h3><p>Wallet, coin packs, VIP badge and gift sending with balance checks.</p></div>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section class="page" id="page-login">
+  <div class="auth-wrap glass">
+    <img class="auth-img" src="assets/person7.jpg" alt="">
+    <div class="auth-form">
+      <h1 id="authTitle">Welcome back</h1><p class="muted" id="authSub">Log in to continue to MILO LIVE (demo account saved in this browser).</p>
+      <div class="tabs"><button id="tabLogin" class="tab active">Log in</button><button id="tabSignup" class="tab">Sign up</button></div>
+      <form id="authForm" novalidate>
+        <label id="nameField" class="hidden">Full name<input id="authName" placeholder="Your name" autocomplete="name"></label>
+        <label>Email<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+        <label>Password<input id="authPass" type="password" placeholder="Minimum 6 characters" autocomplete="current-password"></label>
+        <label class="check"><input type="checkbox" id="ageCheck"> I confirm I am 18+ and accept the community rules.</label>
+        <p class="error" id="authError"></p>
+        <button class="btn coral big full" type="submit" id="authSubmit">Log in</button>
+      </form>
+      <button class="btn ghost full" id="googleBtn">G &nbsp;Continue with Google</button>
+      <div id="sessionBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCOVER -->
+<section class="page" id="page-discover">
+  <h1>Discover People <small class="sample">SAMPLE</small></h1>
+  <div class="filters glass">
+    <input id="fSearch" placeholder="Search name or interest…">
+    <select id="fLang"><option value="">All languages</option><option>Urdu</option><option>English</option><option>Arabic</option><option>Spanish</option><option>Hindi</option></select>
+    <select id="fCountry"><option value="">All countries</option><option>Pakistan</option><option>UAE</option><option>UK</option><option>Spain</option><option>India</option><option>Canada</option></select>
+    <select id="fInterest"><option value="">All interests</option><option>Music</option><option>Travel</option><option>Gaming</option><option>Movies</option><option>Food</option><option>Art</option></select>
+    <label class="check"><input type="checkbox" id="fOnline"> Online only</label>
+  </div>
+  <div class="grid cards" id="discoverGrid"></div>
+  <p class="empty hidden" id="discoverEmpty">No sample people match those filters. Try clearing one.</p>
+</section>
+
+<!-- VIDEO -->
+<section class="page" id="page-video">
+  <h1>Random Video Chat <small class="sample">DEMO PARTNERS</small></h1>
+  <div class="video-layout">
+    <div class="stage glass">
+      <div class="stage-main" id="stageMain">
+        <img id="partnerImg" src="assets/person6.jpg" alt="Sample partner">
+        <div class="stage-overlay" id="stageOverlay">
+          <div class="pulse-ring">🎥</div><h2>Ready to meet someone?</h2><p>Demo matching with sample partners. Your camera is only used for your own preview if you allow it.</p>
+          <button class="btn coral big" id="startMatch">Start Matching</button>
+        </div>
+        <div class="partner-info hidden" id="partnerInfo"></div>
+        <div class="timer hidden" id="callTimer">00:00</div>
+        <video id="selfVideo" autoplay muted playsinline class="hidden"></video>
+        <div class="self-fallback" id="selfFallback">You</div>
+      </div>
+      <div class="call-controls">
+        <button class="ctl" id="muteBtn">🎙️<span>Mute</span></button>
+        <button class="ctl" id="camBtn">📷<span>Camera</span></button>
+        <button class="ctl coral-ctl" id="nextBtn">⏭️<span>Next</span></button>
+        <button class="ctl danger" id="endBtn">📞<span>End</span></button>
+        <button class="ctl" id="reportBtn">🚩<span>Report</span></button>
+      </div>
+      <div class="gift-bar" id="giftBar"></div>
+    </div>
+    <aside class="glass side-chat">
+      <h3>In-call chat</h3><div class="chat-box" id="callChat"><p class="sys">Match to start chatting.</p></div>
+      <form class="chat-form" id="callChatForm"><input id="callChatInput" placeholder="Say hello…" maxlength="200"><button class="btn coral">Send</button></form>
+    </aside>
+  </div>
+</section>
+
+<!-- MESSAGES -->
+<section class="page" id="page-messages">
+  <h1>Messages</h1>
+  <div class="msg-layout glass">
+    <div class="thread-list" id="threadList"></div>
+    <div class="thread-view">
+      <div class="thread-head" id="threadHead"></div>
+      <div class="chat-box tall" id="msgBox"></div>
+      <div class="emoji-row hidden" id="emojiRow"></div>
+      <form class="chat-form" id="msgForm"><button type="button" class="icon-btn" id="emojiBtn">😊</button><input id="msgInput" placeholder="Write a message…" maxlength="300"><button class="btn coral">Send</button></form>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="page-profile">
+  <div class="profile-grid">
+    <div class="glass profile-card" id="profileCard"></div>
+    <div class="glass notif-card"><div class="row-between"><h2>Notifications</h2><button class="btn ghost small" id="markRead">Mark all read</button></div><div id="notifList"></div></div>
+  </div>
+  <h2>People you may know <small class="sample">SAMPLE</small></h2><div class="grid cards" id="profileGrid"></div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="page-wallet">
+  <h1>Wallet &amp; Coins</h1>
+  <div class="wallet-hero glass"><div><span>Your balance</span><h2>🪙 <span id="walletBalance">250</span> coins</h2><p class="muted">Demo coins — buying adds balance instantly, no real payment.</p></div><span class="vip-badge hidden" id="walletVip">👑 VIP</span></div>
+  <div class="grid packs" id="packGrid"></div>
+  <h2>Transaction history</h2><div class="glass list" id="txList"></div>
+</section>
+
+<!-- VIP -->
+<section class="page" id="page-vip">
+  <h1>VIP Membership</h1><p class="lead">Unlock the VIP badge, priority matching (demo), exclusive gifts and profile highlights.</p>
+  <div class="grid packs" id="vipGrid"></div>
+  <div class="glass feature"><h3>Free vs VIP</h3><p>Free: video chat, discover, messages, basic gifts. &nbsp; VIP: badge 👑, priority queue label, exclusive gifts, profile frame, extra daily coins (demo).</p></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+  <h1>Settings</h1>
+  <div class="glass list" id="settingsList"></div>
+  <div class="glass feature"><h3>Account</h3><p id="settingsAccount" class="muted"></p><button class="btn ghost" id="logoutBtn">Log out</button> <button class="btn danger-btn" id="resetBtn">Reset demo data</button></div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="page-admin">
+  <h1>Admin Dashboard <small class="sample">SAMPLE DATA</small></h1>
+  <div class="grid stats-grid" id="adminStats"></div>
+  <div class="admin-grid">
+    <div class="glass"><h3>Signups this week (sample)</h3><canvas id="chart" width="520" height="220"></canvas></div>
+    <div class="glass"><h3>Reports queue</h3><div id="reportList"></div></div>
+  </div>
+  <div class="glass"><div class="row-between"><h3>Users</h3><input id="adminSearch" placeholder="Search users…"></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Country</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminUsers"></tbody></table></div></div>
+</section>
+</main>
+
+<footer><b>MILO LIVE</b> · Meet the world, live. · Concept demo with sample data · 18+ · Report &amp; block tools included · Designed by Pixel Posters</footer>
+<nav class="mobile-nav"><a href="#home">🏠<span>Home</span></a><a href="#discover">🌍<span>Discover</span></a><a href="#video" class="mid">🎥</a><a href="#messages">💬<span>Chat</span></a><a href="#profile">👤<span>Profile</span></a></nav>
+
+<div class="modal hidden" id="modal"><div class="modal-card glass"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="cta-row"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn coral" id="modalOk">Confirm</button></div></div></div>
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body></html>
