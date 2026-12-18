@@ -33,7 +33,7 @@
       <p class="lead">Random one-to-one video chat, discover people by language and interests, send gifts, and keep the conversation going — all in one premium app-like experience.</p>
       <div class="cta-row"><button class="btn coral big" onclick="go('video')">🎥 Start Video Chat</button><button class="btn ghost big" onclick="go('discover')">Discover People</button></div>
       <div class="stats"><div><b>Real</b><span>video matching</span></div><div><b>10</b><span>working pages</span></div><div><b>18+</b><span>report &amp; block</span></div></div>
-      <p class="note">Log in for real accounts, real messages and random WebRTC video matching with other logged-in users. Sample people, coins and VIP remain demo data and are labelled SAMPLE.</p>
+      <p class="note">Log in for real accounts, real messages and random WebRTC video matching with other logged-in users. Sample people are labelled SAMPLE. Coin/VIP checkout is a demo (no real payment), but balances save to your account when logged in.</p>
     </div>
     <div class="hero-card glass">
       <img src="assets/person6.jpg" alt="Sample video chat partner">
@@ -76,7 +76,7 @@
 
 <!-- DISCOVER -->
 <section class="page" id="page-discover">
-  <h1>Discover People</h1><h2>Real members <small class="sample" id="realMembersLabel">LOG IN TO SEE</small></h2><div class="grid cards" id="realGrid"><p class="muted">Log in to see real registered members here.</p></div><h2>Sample people <small class="sample">SAMPLE</small></h2>
+  <h1>Discover People</h1>
   <div class="filters glass">
     <input id="fSearch" placeholder="Search name or interest…">
     <select id="fLang"><option value="">All languages</option><option>Urdu</option><option>English</option><option>Arabic</option><option>Spanish</option><option>Hindi</option></select>
@@ -84,8 +84,12 @@
     <select id="fInterest"><option value="">All interests</option><option>Music</option><option>Travel</option><option>Gaming</option><option>Movies</option><option>Food</option><option>Art</option></select>
     <label class="check"><input type="checkbox" id="fOnline"> Online only</label>
   </div>
+  <h2>Real members <small class="sample" id="realMembersLabel">LOG IN TO SEE</small></h2><div class="grid cards" id="realGrid"><p class="muted">Log in to see real registered members here.</p></div>
+  <div class="row-between"><h2>Sample people <small class="sample">SAMPLE</small></h2><button class="btn ghost small" id="sampleToggle" type="button">Hide sample people</button></div>
+  <div id="sampleSection">
   <div class="grid cards" id="discoverGrid"></div>
   <p class="empty hidden" id="discoverEmpty">No sample people match those filters. Try clearing one.</p>
+  </div>
 </section>
 
 <!-- VIDEO -->
@@ -95,6 +99,7 @@
     <div class="stage glass">
       <div class="stage-main" id="stageMain">
         <img id="partnerImg" src="assets/person6.jpg" alt="Sample partner"><video id="remoteVideo" autoplay playsinline class="hidden"></video>
+        <div class="call-status hidden" id="callStatus" role="status" aria-live="polite"></div>
         <div class="stage-overlay" id="stageOverlay">
           <div class="pulse-ring">🎥</div><h2>Ready to meet someone?</h2><p>Log in for real random video matching with another logged-in person. Camera/mic permission is required for a real call.</p>
           <button class="btn coral big" id="startMatch">Start Matching</button> <button class="btn ghost big" id="demoMatch">Try Demo</button>
@@ -146,14 +151,14 @@
 <!-- WALLET -->
 <section class="page" id="page-wallet">
   <h1>Wallet &amp; Coins</h1>
-  <div class="wallet-hero glass"><div><span>Your balance</span><h2>🪙 <span id="walletBalance">250</span> coins</h2><p class="muted">Demo coins — buying adds balance instantly, no real payment.</p></div><span class="vip-badge hidden" id="walletVip">👑 VIP</span></div>
+  <div class="wallet-hero glass"><div><span>Your balance</span><h2>🪙 <span id="walletBalance">250</span> coins</h2><p class="muted" id="walletNote">Demo checkout — no real money is charged. Log in and your coin balance is saved to your real account.</p></div><span class="vip-badge hidden" id="walletVip">👑 VIP</span></div>
   <div class="grid packs" id="packGrid"></div>
   <h2>Transaction history</h2><div class="glass list" id="txList"></div>
 </section>
 
 <!-- VIP -->
 <section class="page" id="page-vip">
-  <h1>VIP Membership</h1><p class="lead">Unlock the VIP badge, priority matching (demo), exclusive gifts and profile highlights.</p>
+  <h1>VIP Membership</h1><p class="lead">Unlock the VIP badge, priority matching label and exclusive gifts. Demo checkout — no real money is charged; when logged in, VIP is saved to your account and your badge shows to real members.</p>
   <div class="grid packs" id="vipGrid"></div>
   <div class="glass feature"><h3>Free vs VIP</h3><p>Free: video chat, discover, messages, basic gifts. &nbsp; VIP: badge 👑, priority queue label, exclusive gifts, profile frame, extra daily coins (demo).</p></div>
 </section>
@@ -162,16 +167,16 @@
 <section class="page" id="page-settings">
   <h1>Settings</h1>
   <div class="glass list" id="settingsList"></div>
-  <div class="glass feature"><h3>Account</h3><p id="settingsAccount" class="muted"></p><button class="btn ghost" id="logoutBtn">Log out</button> <button class="btn danger-btn" id="resetBtn">Reset demo data</button></div>
+  <div class="glass feature"><h3>Account</h3><p id="settingsAccount" class="muted"></p><p><label class="btn ghost small" for="photoInputSettings">📷 Upload profile photo</label><input type="file" id="photoInputSettings" accept="image/*" class="hidden photo-input"></p><button class="btn ghost" id="logoutBtn">Log out</button> <button class="btn danger-btn" id="resetBtn">Reset demo data</button></div>
 </section>
 
 <!-- ADMIN -->
 <section class="page" id="page-admin">
-  <h1>Admin Dashboard <small class="sample">SAMPLE DATA</small></h1>
+  <h1>Admin Dashboard <small class="sample">REAL REPORTS + SAMPLE STATS</small></h1>
   <div class="grid stats-grid" id="adminStats"></div>
   <div class="admin-grid">
     <div class="glass"><h3>Signups this week (sample)</h3><canvas id="chart" width="520" height="220"></canvas></div>
-    <div class="glass"><h3>Reports queue</h3><div id="reportList"></div></div>
+    <div class="glass"><h3>Real reports <small class="sample">FIRESTORE</small></h3><div id="realReportList"><p class="muted">Log in to load real reports from Firestore.</p></div><h3>Sample reports</h3><div id="reportList"></div></div>
   </div>
   <div class="glass"><div class="row-between"><h3>Users</h3><input id="adminSearch" placeholder="Search users…"></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Country</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminUsers"></tbody></table></div></div>
 </section>

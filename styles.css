@@ -72,3 +72,8 @@ footer{text-align:center;color:var(--muted);padding:28px 16px 100px;font-size:13
 #selfVideo,.self-fallback{width:92px;height:124px}.stage-main{aspect-ratio:4/5}}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .real-avatar{height:240px;display:grid;place-items:center;font-family:Sora;font-size:64px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),var(--fuchsia),var(--cyan))}
+.call-status{position:absolute;top:14px;left:14px;z-index:5;background:rgba(20,8,31,.78);color:#fff;padding:8px 14px;border-radius:99px;font-weight:700;font-size:13px;max-width:82%}
+.call-status.ok{outline:2px solid #10B981}.call-status.warn{outline:2px solid #F59E0B}.call-status.bad{outline:2px solid #EF4444}
+.avatar-btn.has-photo{background-size:cover;background-position:center;color:transparent}
+.person img.real-photo{width:100%;height:240px;object-fit:cover;display:block}
+.photo-upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
